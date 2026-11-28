@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">ZYON CONTROL</string>
-    <string name="accessibility_description">خدمة إيماءات للتحكم المصرح به في الجهاز.</string>
+    <string name="accessibility_description">خدمة التحكم في الجهاز لتنفيذ الإيماءات بعد موافقة المستخدم</string>
 </resources>
