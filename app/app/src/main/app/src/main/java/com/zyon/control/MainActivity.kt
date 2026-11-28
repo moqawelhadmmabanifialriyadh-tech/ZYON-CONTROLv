@@ -1,3 +1,4 @@
+
 package com.zyon.control
 
 import android.app.Activity
@@ -11,63 +12,92 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 
 class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 48, 36, 36)
-        }
-
-        val title = TextView(this).apply {
-            text = "ZYON CONTROL\n\nلوحة التحكم"
-            textSize = 24f
-        }
-        layout.addView(title)
-
-        val battery = getSystemService(
-            Context.BATTERY_SERVICE
-        ) as BatteryManager
-
-        val info = TextView(this).apply {
-            text = """
-                الجهاز: ${Build.MODEL}
-                Android: ${Build.VERSION.RELEASE}
-                البطارية: ${battery.getIntProperty(
-                    BatteryManager.BATTERY_PROPERTY_CAPACITY
-                )}%
-            """.trimIndent()
-            textSize = 18f
-        }
-        layout.addView(info)
-
-        val screenButton = Button(this).apply {
-            text = "السماح بمشاركة الشاشة"
-            setOnClickListener {
-                val manager = getSystemService(
-                    Context.MEDIA_PROJECTION_SERVICE
-                ) as MediaProjectionManager
-
-                startActivityForResult(
-                    manager.createScreenCaptureIntent(), 4101
-                )
+        try {
+            val layout = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(36, 48, 36, 36)
             }
-        }
-        layout.addView(screenButton)
 
-        val accessButton = Button(this).apply {
-            text = "إعداد إمكانية الوصول"
-            setOnClickListener {
-                startActivity(
-                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                )
+            val title = TextView(this).apply {
+                text = "ZYON CONTROL\n\nلوحة التحكم"
+                textSize = 24f
             }
-        }
-        layout.addView(accessButton)
+            layout.addView(title)
 
-        setContentView(layout)
+            val battery = getSystemService(
+                Context.BATTERY_SERVICE
+            ) as BatteryManager
+
+            val batteryLevel = battery.getIntProperty(
+                BatteryManager.BATTERY_PROPERTY_CAPACITY
+            )
+
+            val info = TextView(this).apply {
+                text = """
+                    الجهاز: ${Build.MODEL}
+                    Android: ${Build.VERSION.RELEASE}
+                    البطارية: ${if (batteryLevel >= 0) "$batteryLevel%" else "غير متاحة"}
+                """.trimIndent()
+                textSize = 18f
+            }
+            layout.addView(info)
+
+            val screenButton = Button(this).apply {
+                text = "السماح بمشاركة الشاشة"
+                setOnClickListener {
+                    try {
+                        val manager = getSystemService(
+                            Context.MEDIA_PROJECTION_SERVICE
+                        ) as MediaProjectionManager
+
+                        startActivityForResult(
+                            manager.createScreenCaptureIntent(),
+                            4101
+                        )
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "تعذر فتح مشاركة الشاشة",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+            layout.addView(screenButton)
+
+            val accessButton = Button(this).apply {
+                text = "إعداد إمكانية الوصول"
+                setOnClickListener {
+                    try {
+                        startActivity(
+                            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        )
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "تعذر فتح الإعدادات",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+            layout.addView(accessButton)
+
+            setContentView(layout)
+
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "حدث خطأ أثناء تشغيل التطبيق: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 }
